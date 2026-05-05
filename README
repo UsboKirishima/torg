@@ -1,0 +1,25 @@
+tORG
+-------------------------------------------------------------------
+Lightweight task organizer with Redis-inspired command system.
+
+Quick Start
+-------------------------------------------------------------------
+
+```bash
+
+make        # Build project
+./torg help # Show available commands
+
+```
+
+Add New Command
+-------------------------------------------------------------------
+
+1. Create `cmd_defs/<name>.json` descriptor
+2. Implement `<name>CommandCallback()` in `.c` file
+3. Rebuild: `make clean && make`
+
+License
+-------------------------------------------------------------------
+
+Apache License 2.0
