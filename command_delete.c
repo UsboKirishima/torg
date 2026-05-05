@@ -10,7 +10,7 @@
  *   torg delete 5 */
 
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
 #include "db.h"
 
 #include <stdio.h>
@@ -18,33 +18,12 @@
 #include <string.h>
 #include <sqlite3.h>
 
-/* Command definition */
-#define DELETE_CMD_USAGE "delete <id>"
-#define DELETE_CMD_DESC  "Delete a task permanently"
-#define DELETE_CMD_LKEY  "delete"
-#define DELETE_CMD_SKEY  "D"
-
-/* prototypes */
-int deleteCommandCallback(int argc, char **argv);
-
-struct torgCommand deleteCommand(void) {
-    return (struct torgCommand) {
-        DELETE_CMD_USAGE,
-        DELETE_CMD_DESC,
-        DELETE_CMD_LKEY,
-        DELETE_CMD_SKEY,
-        1,  /* min: id is required */
-        1,  /* max: just the id */
-        deleteCommandCallback
-    };
-}
-
 int deleteCommandCallback(int argc, char **argv) {
     /* Find the task ID (first non-flag argument after the command) */
     const char *id_str = NULL;
 
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], DELETE_CMD_LKEY) == 0 || strcmp(argv[i], DELETE_CMD_SKEY) == 0) {
+        if (strcmp(argv[i], "delete") == 0 || strcmp(argv[i], "D") == 0) {
             continue;
         }
         if (argv[i][0] != '-') {
@@ -55,14 +34,16 @@ int deleteCommandCallback(int argc, char **argv) {
 
     if (!id_str) {
         fprintf(stderr, "Error: Task ID is required\n");
-        fprintf(stderr, "Usage: torg %s\n", DELETE_CMD_USAGE);
+        fprintf(stderr, "Usage: torg delete <id>\n");
         return EXIT_FAILURE;
     }
+
+    int is_all = strcmp(id_str, "all") == 0;
 
     /* Parse the ID as an integer */
     char *endptr;
     long task_id = strtol(id_str, &endptr, 10);
-    if (*endptr != '\0' || task_id <= 0) {
+    if ((*endptr != '\0' || task_id <= 0) && !is_all) {
         fprintf(stderr, "Error: Invalid task ID: %s\n", id_str);
         return EXIT_FAILURE;
     }
@@ -71,6 +52,28 @@ int deleteCommandCallback(int argc, char **argv) {
     if (!db) {
         fprintf(stderr, "Error: Database not initialized\n");
         return EXIT_FAILURE;
+    }
+
+    if (is_all) {
+        const char *delete_all_sql = "DELETE FROM tasks";
+        sqlite3_stmt *delete_all_stmt = NULL;
+
+        if (sqlite3_prepare_v2(db, delete_all_sql, -1, &delete_all_stmt, NULL) != SQLITE_OK) {
+            fprintf(stderr, "Failed to prepare delete statement: %s\n", sqlite3_errmsg(db));
+            return EXIT_FAILURE;
+        }
+
+        int rc = sqlite3_step(delete_all_stmt);
+        
+        if (rc != SQLITE_DONE) {
+            fprintf(stderr, "Failed to execute delete: %s\n", sqlite3_errmsg(db));
+            sqlite3_finalize(delete_all_stmt);
+            return EXIT_FAILURE;
+        }
+
+        sqlite3_finalize(delete_all_stmt);
+        printf("Successfully deleted all the tasks.\n");
+        return EXIT_SUCCESS;
     }
 
     /* First, check if the task exists and get its title for confirmation */

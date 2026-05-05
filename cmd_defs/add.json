@@ -1,0 +1,17 @@
+{
+    "name": "add",
+    "lkey": "add",
+    "skey": "a",
+    "usage": "add <title> [--date YYYY-MM-DD] [--time HH:MM] [--expiring ISO8601]",
+    "desc": "Add a new task with optional scheduling",
+    "min_argc": 1,
+    "max_argc": 10,
+    "callback": "addCommandCallback",
+    "flags": ["write", "needs_db"],
+    "category": "task_management",
+    "options": [
+        {"name": "--date", "type": "string", "desc": "Set task date (YYYY-MM-DD)"},
+        {"name": "--time", "type": "string", "desc": "Set task time (HH:MM)"},
+        {"name": "--expiring", "type": "string", "desc": "Set expiration datetime (ISO8601)"}
+    ]
+}

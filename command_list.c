@@ -12,27 +12,13 @@
  *   torg list --date 2026-05-10 */
 
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
 #include "db.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sqlite3.h>
-
-/* Command definition */
-#define LIST_CMD_USAGE "list [--status <status>] [--date YYYY-MM-DD]"
-#define LIST_CMD_DESC  "List tasks with optional filters"
-#define LIST_CMD_LKEY  "list"
-#define LIST_CMD_SKEY  "l"
-
-/* prototypes */
-int listCommandCallback(int argc, char **argv);
-
-/* Helper: Check if argument is a flag (starts with --) */
-static int is_flag(const char *arg) {
-    return arg && strlen(arg) >= 2 && arg[0] == '-' && arg[1] == '-';
-}
 
 /* Helper: Get value for a flag */
 static const char *get_flag_value(int argc, char **argv, int start_idx, const char *flag) {
@@ -42,18 +28,6 @@ static const char *get_flag_value(int argc, char **argv, int start_idx, const ch
         }
     }
     return NULL;
-}
-
-struct torgCommand listCommand(void) {
-    return (struct torgCommand) {
-        LIST_CMD_USAGE,
-        LIST_CMD_DESC,
-        LIST_CMD_LKEY,
-        LIST_CMD_SKEY,
-        0,  /* min: no required args */
-        6,  /* max: command + flags with values */
-        listCommandCallback
-    };
 }
 
 int listCommandCallback(int argc, char **argv) {
@@ -72,15 +46,15 @@ int listCommandCallback(int argc, char **argv) {
     char sql[512];
     strcpy(sql, "SELECT id, title, date, time, expiring, status, created_at FROM tasks");
 
-    int has_where = 0;
     if (status_filter || date_filter) {
         strcat(sql, " WHERE");
-        has_where = 1;
     }
 
     if (status_filter) {
         strcat(sql, " status = ?");
-        if (date_filter) strcat(sql, " AND");
+        if (date_filter) {
+            strcat(sql, " AND");
+        }
     }
 
     if (date_filter) {

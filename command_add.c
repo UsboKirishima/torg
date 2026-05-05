@@ -13,22 +13,13 @@
  *   torg add "Urgent task" --expiring 2026-05-10T18:00 */
 
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
 #include "db.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sqlite3.h>
-
-/* Command definition */
-#define ADD_CMD_USAGE "add <title> [--date YYYY-MM-DD] [--time HH:MM] [--expiring ISO8601]"
-#define ADD_CMD_DESC  "Add a new task with optional scheduling"
-#define ADD_CMD_LKEY  "add"
-#define ADD_CMD_SKEY  "a"
-
-/* prototypes */
-int addCommandCallback(int argc, char **argv);
 
 /* Helper: Check if argument is a flag (starts with --) */
 static int is_flag(const char *arg) {
@@ -45,48 +36,24 @@ static const char *get_flag_value(int argc, char **argv, int start_idx, const ch
     return NULL;
 }
 
-/* Helper: Check if flag exists (boolean flag) */
-static int has_flag(int argc, char **argv, int start_idx, const char *flag) {
-    for (int i = start_idx; i < argc; i++) {
-        if (strcmp(argv[i], flag) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-struct torgCommand addCommand(void) {
-    return (struct torgCommand) {
-        ADD_CMD_USAGE,
-        ADD_CMD_DESC,
-        ADD_CMD_LKEY,
-        ADD_CMD_SKEY,
-        1,  /* min: title is required */
-        10, /* max: title + several flags with values */
-        addCommandCallback
-    };
-}
-
 int addCommandCallback(int argc, char **argv) {
     /* Find the title (first non-flag argument after the command) */
     const char *title = NULL;
-    int title_idx = -1;
 
     for (int i = 1; i < argc; i++) {
         if (!is_flag(argv[i])) {
             /* Skip the command key itself */
-            if (strcmp(argv[i], ADD_CMD_LKEY) == 0 || strcmp(argv[i], ADD_CMD_SKEY) == 0) {
+            if (strcmp(argv[i], "add") == 0 || strcmp(argv[i], "a") == 0) {
                 continue;
             }
             title = argv[i];
-            title_idx = i;
             break;
         }
     }
 
     if (!title) {
         fprintf(stderr, "Error: Task title is required\n");
-        fprintf(stderr, "Usage: torg %s\n", ADD_CMD_USAGE);
+        fprintf(stderr, "Usage: torg add <title> [--date YYYY-MM-DD] [--time HH:MM] [--expiring ISO8601]\n");
         return EXIT_FAILURE;
     }
 

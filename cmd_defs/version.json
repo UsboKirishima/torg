@@ -1,0 +1,12 @@
+{
+    "name": "version",
+    "lkey": "version",
+    "skey": "-v",
+    "usage": "version",
+    "desc": "Show version information",
+    "min_argc": 0,
+    "max_argc": 0,
+    "callback": "versionCommandCallback",
+    "flags": ["readonly", "no_db"],
+    "category": "general"
+}

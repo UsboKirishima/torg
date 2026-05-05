@@ -11,31 +11,14 @@
  *   torg --help */
 
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
+#include "command_metadata.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 
-/* Command definition */
-#define HELP_CMD_USAGE "help"
-#define HELP_CMD_DESC  "Show this help message"
-#define HELP_CMD_LKEY  "help"
-#define HELP_CMD_SKEY  "h"
-
-/* prototypes */
-int helpCommandCallback(int argc, char **argv);
-
-struct torgCommand helpCommand(void) {
-    return (struct torgCommand) {
-        HELP_CMD_USAGE,
-        HELP_CMD_DESC,
-        HELP_CMD_LKEY,
-        HELP_CMD_SKEY,
-        0,  /* min: no args required */
-        0,  /* max: no args */
-        helpCommandCallback
-    };
-}
+/* commandMetadata is defined in commands_generated.c */
+extern const struct torgCommandMeta commandMetadata[COMMAND_COUNT];
 
 int helpCommandCallback(int argc, char **argv) {
     (void)argc; (void)argv;
@@ -44,12 +27,13 @@ int helpCommandCallback(int argc, char **argv) {
     printf("================================\n\n");
     printf("Usage: torg <command> [options]\n\n");
     printf("Available commands:\n");
-    printf("  %-20s %s\n", "help, h", "Show this help message");
-    printf("  %-20s %s\n", "add, a", "Add a new task");
-    printf("  %-20s %s\n", "list, l", "List all tasks");
-    printf("  %-20s %s\n", "done, d", "Mark a task as completed");
-    printf("  %-20s %s\n", "delete, D", "Delete a task permanently");
-    printf("  %-20s %s\n", "version, -v", "Show version information");
+
+    /* Display commands from metadata table (Redis-like introspection) */
+    for (size_t i = 0; i < COMMAND_COUNT; i++) {
+        const struct torgCommandMeta *meta = &commandMetadata[i];
+        printf("  %-20s %s\n", meta->lkey, meta->desc);
+    }
+
     printf("\n");
     printf("Add command options:\n");
     printf("  %-20s %s\n", "--date YYYY-MM-DD", "Set task date");

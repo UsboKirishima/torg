@@ -1,0 +1,12 @@
+{
+    "name": "help",
+    "lkey": "help",
+    "skey": "h",
+    "usage": "help",
+    "desc": "Show this help message",
+    "min_argc": 0,
+    "max_argc": 0,
+    "callback": "helpCommandCallback",
+    "flags": ["readonly", "no_db"],
+    "category": "general"
+}

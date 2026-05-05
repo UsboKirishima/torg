@@ -1,0 +1,16 @@
+{
+    "name": "list",
+    "lkey": "list",
+    "skey": "l",
+    "usage": "list [--status <status>] [--date YYYY-MM-DD]",
+    "desc": "List all tasks with optional filtering",
+    "min_argc": 0,
+    "max_argc": 6,
+    "callback": "listCommandCallback",
+    "flags": ["readonly", "needs_db"],
+    "category": "task_management",
+    "options": [
+        {"name": "--status", "type": "string", "desc": "Filter by status (pending/completed/expired)"},
+        {"name": "--date", "type": "string", "desc": "Filter by date (YYYY-MM-DD)"}
+    ]
+}

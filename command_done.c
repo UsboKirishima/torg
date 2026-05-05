@@ -11,7 +11,7 @@
  *   torg done 5 */
 
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
 #include "db.h"
 
 #include <stdio.h>
@@ -19,33 +19,12 @@
 #include <string.h>
 #include <sqlite3.h>
 
-/* Command definition */
-#define DONE_CMD_USAGE "done <id>"
-#define DONE_CMD_DESC  "Mark a task as completed"
-#define DONE_CMD_LKEY  "done"
-#define DONE_CMD_SKEY  "d"
-
-/* prototypes */
-int doneCommandCallback(int argc, char **argv);
-
-struct torgCommand doneCommand(void) {
-    return (struct torgCommand) {
-        DONE_CMD_USAGE,
-        DONE_CMD_DESC,
-        DONE_CMD_LKEY,
-        DONE_CMD_SKEY,
-        1,  /* min: id is required */
-        1,  /* max: just the id */
-        doneCommandCallback
-    };
-}
-
 int doneCommandCallback(int argc, char **argv) {
     /* Find the task ID (first non-flag argument after the command) */
     const char *id_str = NULL;
 
     for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], DONE_CMD_LKEY) == 0 || strcmp(argv[i], DONE_CMD_SKEY) == 0) {
+        if (strcmp(argv[i], "done") == 0 || strcmp(argv[i], "d") == 0) {
             continue;
         }
         if (argv[i][0] != '-') {
@@ -56,7 +35,7 @@ int doneCommandCallback(int argc, char **argv) {
 
     if (!id_str) {
         fprintf(stderr, "Error: Task ID is required\n");
-        fprintf(stderr, "Usage: torg %s\n", DONE_CMD_USAGE);
+        fprintf(stderr, "Usage: torg done <id>\n");
         return EXIT_FAILURE;
     }
 

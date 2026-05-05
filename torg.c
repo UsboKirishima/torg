@@ -1,5 +1,5 @@
 #include "command.h"
-#include "commands.h"
+#include "commands_generated.h"
 #include "db.h"
 
 #include <stdio.h>
@@ -13,8 +13,9 @@ int main(int argc, char **argv) {
         return EXIT_FAILURE;
     }
 
-    /* Load all available commands into the command table. */
-    loadCommands();
+    /* Register all commands from the auto-generated table.
+     * This replaces the old loadCommands() approach. */
+    registerAllCommands();
 
     /* Parse and execute the command. */
     int result = cmdParse(argc, argv);

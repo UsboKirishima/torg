@@ -1,0 +1,12 @@
+{
+    "name": "delete",
+    "lkey": "delete",
+    "skey": "D",
+    "usage": "delete <id>",
+    "desc": "Delete a task permanently",
+    "min_argc": 1,
+    "max_argc": 2,
+    "callback": "deleteCommandCallback",
+    "flags": ["write", "needs_db"],
+    "category": "task_management"
+}

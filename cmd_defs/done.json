@@ -1,0 +1,12 @@
+{
+    "name": "done",
+    "lkey": "done",
+    "skey": "d",
+    "usage": "done <id>",
+    "desc": "Mark a task as completed",
+    "min_argc": 1,
+    "max_argc": 2,
+    "callback": "doneCommandCallback",
+    "flags": ["write", "needs_db"],
+    "category": "task_management"
+}
